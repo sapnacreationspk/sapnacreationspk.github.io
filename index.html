@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sapna Creations — Handmade Pencil Sketches</title>
+  <meta name="description" content="Sapna Creations — Premium custom handmade pencil sketches on A4. Turn your cherished photo into timeless art. Order on Daraz or WhatsApp." />
+  <meta name="robots" content="index,follow" />
+  <meta property="og:title" content="Sapna Creations — Handmade Pencil Sketches" />
+  <meta property="og:description" content="Turn your memories into timeless art. Premium handmade pencil portraits." />
+  <meta name="theme-color" content="#0a0a14" />
+
+  <!-- Google Fonts: Premium Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@1,400;1,700&display=swap" rel="stylesheet" />
+
+  <!-- GSAP + Lenis -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/SplitText.min.js"></script>
+
+  <style>
+    /* ===== DESIGN TOKENS ===== */
+    :root {
+      --ink:       #0a0a14;
+      --ink-2:     #10101e;
+      --paper:     #e8e0d4;
+      --cream:     #f4f0e8;
+      --gold:      #c8a96e;
+      --gold-light:#e4c990;
+      --gold-dim:  rgba(200,169,110,0.18);
+      --violet:    #7c3aed;
+      --violet-glow: rgba(124,58,237,0.35);
+      --sky:       rgba(14,165,233,0.5);
+      --text:      #c8c4bc;
+      --text-dim:  rgba(200,196,188,0.5);
+      --glass-bg:  rgba(255,255,255,0.03);
+      --glass-border: rgba(255,255,255,0.06);
+      --radius-lg: 20px;
+      --radius-xl: 28px;
+    }
+
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--ink);
+      color: var(--text);
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ===== CUSTOM CURSOR ===== */
+    #cursor-dot {
+      position: fixed; width:8px; height:8px;
+      background: var(--gold); border-radius:50%;
+      pointer-events:none; z-index:9999;
+      transform: translate(-50%,-50%);
+      transition: transform 0.08s, width 0.2s, height 0.2s, opacity 0.2s;
+      mix-blend-mode: difference;
+    }
+    #cursor-ring {
+      position: fixed; width:36px; height:36px;
+      border: 1px solid rgba(200,169,110,0.4);
+      border-radius:50%; pointer-events:none; z-index:9998;
+      transform: translate(-50%,-50%);
+      transition: transform 0.18s cubic-bezier(.2,.9,.3,1), width 0.25s, height 0.25s, border-color 0.25s;
+    }
+    #cursor-trail {
+      position: fixed; width:180px; height:180px;
+      background: radial-gradient(circle, rgba(200,169,110,0.06) 0%, transparent 70%);
+      border-radius:50%; pointer-events:none; z-index:9997;
+      transform: translate(-50%,-50%);
+      transition: transform 0.5s cubic-bezier(.2,.9,.3,1);
+    }
+    body:hover #cursor-dot { opacity:1; }
+    a:hover ~ #cursor-dot, button:hover ~ #cursor-dot { width:14px; height:14px; }
+
+    /* ===== BACKGROUND CANVAS ===== */
+    #bg-canvas {
+      position: fixed; inset:0; z-index:0;
+      pointer-events:none;
+    }
+
+    /* ===== NOISE OVERLAY ===== */
+    .noise-overlay {
+      position: fixed; inset:0; z-index:1;
+      pointer-events:none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      opacity: 0.35;
+    }
+
+    /* ===== MAIN WRAPPER ===== */
+    .page { position:relative; z-index:2; }
+
+    /* ===== GLASSMORPHISM ===== */
+    .glass {
+      backdrop-filter: blur(20px) saturate(1.4);
+      -webkit-backdrop-filter: blur(20px) saturate(1.4);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+    }
+    .glass-strong {
+      backdrop-filter: blur(40px) saturate(1.6);
+      -webkit-backdrop-filter: blur(40px) saturate(1.6);
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    /* ===== TYPOGRAPHY ===== */
+    .font-display { font-family: 'Cormorant Garamond', serif; }
+    .font-italic  { font-family: 'Playfair Display', serif; font-style:italic; }
+
+    h1,h2,h3 { letter-spacing:-0.02em; }
+
+    .text-gold { color: var(--gold); }
+    .text-cream { color: var(--cream); }
+
+    /* ===== GLOW UTILITIES ===== */
+    .glow-gold { box-shadow: 0 0 40px rgba(200,169,110,0.2), 0 0 80px rgba(200,169,110,0.08); }
+    .glow-violet { box-shadow: 0 0 40px var(--violet-glow), 0 0 80px rgba(124,58,237,0.1); }
+
+    /* ===== NEON TEXT ===== */
+    .neon-gold {
+      text-shadow: 0 0 20px rgba(200,169,110,0.4), 0 0 60px rgba(200,169,110,0.15);
+    }
+
+    /* ===== NAV ===== */
+    #navbar {
+      position: fixed; top:0; left:0; right:0; z-index:100;
+      padding: 20px 40px;
+      transition: padding 0.4s, background 0.4s;
+    }
+    #navbar.scrolled {
+      padding: 12px 40px;
+      background: rgba(10,10,20,0.7);
+      backdrop-filter: blur(30px);
+      border-bottom: 1px solid var(--glass-border);
+    }
+    .nav-inner {
+      max-width:1200px; margin:0 auto;
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .nav-logo {
+      display:flex; align-items:center; gap:14px;
+      text-decoration:none;
+    }
+    .nav-logo-img {
+      width:44px; height:44px; border-radius:50%;
+      overflow:hidden; border:1px solid var(--gold-dim);
+    }
+    .nav-logo-img img { width:100%; height:100%; object-fit:cover; display:block; }
+    .nav-brand { font-family:'Cormorant Garamond',serif; font-size:1.35rem; font-weight:600; color:var(--cream); letter-spacing:0.04em; }
+
+    /* Mobile hamburger */
+    #hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; padding:6px; background:none; border:none; }
+    #hamburger span { display:block; width:24px; height:2px; background:var(--gold); border-radius:2px; transition:all 0.3s; }
+    #hamburger.open span:nth-child(1) { transform:translateY(7px) rotate(45deg); }
+    #hamburger.open span:nth-child(2) { opacity:0; }
+    #hamburger.open span:nth-child(3) { transform:translateY(-7px) rotate(-45deg); }
+
+    .nav-links {
+      display:flex; align-items:center; gap:8px; list-style:none;
+    }
+    .nav-links a {
+      text-decoration:none; font-size:0.8rem; font-weight:500;
+      color: var(--text); letter-spacing:0.1em; text-transform:uppercase;
+      padding: 8px 16px; border-radius:40px;
+      transition: color 0.25s, background 0.25s;
+      position:relative;
+    }
+    .nav-links a::after {
+      content:''; position:absolute; bottom:-2px; left:50%; right:50%;
+      height:1px; background:var(--gold);
+      transition: left 0.3s, right 0.3s;
+    }
+    .nav-links a:hover { color:var(--gold-light); }
+    .nav-links a:hover::after { left:16px; right:16px; }
+    .nav-links a.active { color:var(--gold); }
+
+    /* Mobile nav menu */
+    #mobile-menu {
+      display:none; position:fixed; top:0; left:0; right:0; bottom:0;
+      background:rgba(10,10,20,0.97); backdrop-filter:blur(20px);
+      z-index:99; flex-direction:column; align-items:center; justify-content:center; gap:32px;
+    }
+    #mobile-menu.open { display:flex; }
+    #mobile-menu a {
+      font-family:'Cormorant Garamond',serif; font-size:2.5rem; font-weight:300;
+      color:var(--cream); text-decoration:none; letter-spacing:0.05em;
+      transition: color 0.25s;
+    }
+    #mobile-menu a:hover { color:var(--gold); }
+
+    /* Buy Now CTA in nav */
+    .nav-cta {
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+      color: var(--ink) !important;
+      font-weight: 600 !important;
+      padding: 8px 20px !important;
+      border-radius: 40px !important;
+      letter-spacing: 0.05em !important;
+    }
+    .nav-cta::after { display:none !important; }
+    .nav-cta:hover { opacity:0.9; transform:translateY(-1px); box-shadow:0 8px 24px rgba(200,169,110,0.3); }
+
+    /* ===== HERO ===== */
+    #hero {
+      min-height:100vh; display:flex; align-items:center;
+      padding: 120px 40px 80px;
+      position: relative; overflow:hidden;
+    }
+    .hero-inner {
+      max-width:1200px; margin:0 auto; width:100%;
+      display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:center;
+    }
+    .hero-eyebrow {
+      display:inline-flex; align-items:center; gap:10px;
+      font-size:0.72rem; letter-spacing:0.25em; text-transform:uppercase;
+      color:var(--gold); margin-bottom:28px;
+    }
+    .hero-eyebrow-line { width:32px; height:1px; background:var(--gold); }
+    .hero-headline {
+      font-family:'Cormorant Garamond',serif;
+      font-size: clamp(3rem, 5.5vw, 5rem);
+      font-weight:300; line-height:1.05;
+      color: var(--cream); margin-bottom:24px;
+    }
+    .hero-headline em { font-style:italic; color:var(--gold); }
+    .hero-sub {
+      font-size:1rem; font-weight:300; line-height:1.8;
+      color:var(--text); max-width:420px; margin-bottom:44px;
+    }
+    .hero-tagline {
+      font-family:'Playfair Display',serif; font-style:italic;
+      font-size:0.95rem; color:var(--gold-light); letter-spacing:0.05em;
+      margin-bottom:44px; opacity:0.8;
+    }
+    .hero-actions { display:flex; gap:16px; flex-wrap:wrap; }
+    .btn-primary {
+      display:inline-flex; align-items:center; gap:8px;
+      background: linear-gradient(135deg,var(--gold) 0%,var(--gold-light) 100%);
+      color:var(--ink); font-weight:600; font-size:0.85rem;
+      padding:14px 32px; border-radius:50px; text-decoration:none;
+      letter-spacing:0.06em; text-transform:uppercase;
+      transition: transform 0.25s, box-shadow 0.25s;
+      box-shadow: 0 8px 32px rgba(200,169,110,0.25);
+    }
+    .btn-primary:hover { transform:translateY(-3px); box-shadow:0 16px 48px rgba(200,169,110,0.35); }
+    .btn-ghost {
+      display:inline-flex; align-items:center; gap:8px;
+      color:var(--cream); font-size:0.85rem; font-weight:500;
+      padding:14px 32px; border-radius:50px; text-decoration:none;
+      border:1px solid var(--glass-border); letter-spacing:0.06em; text-transform:uppercase;
+      transition: all 0.25s; background:var(--glass-bg);
+      backdrop-filter:blur(10px);
+    }
+    .btn-ghost:hover { border-color:rgba(200,169,110,0.4); color:var(--gold-light); transform:translateY(-2px); }
+
+    /* Hero Logo Visual */
+    .hero-visual { display:flex; justify-content:center; align-items:center; position:relative; }
+    .logo-orbit { position:relative; width:360px; height:360px; }
+    .logo-glow-ring {
+      position:absolute; inset:-40px; border-radius:50%;
+      background: radial-gradient(circle, rgba(200,169,110,0.1) 0%, transparent 60%);
+      animation: pulseGlow 3.5s ease-in-out infinite;
+    }
+    .logo-orbit-ring {
+      position:absolute; inset:-20px; border-radius:50%;
+      border:1px solid rgba(200,169,110,0.12);
+      animation: orbitSpin 12s linear infinite;
+    }
+    .logo-orbit-ring::before {
+      content:''; position:absolute; top:-4px; left:50%;
+      width:8px; height:8px; border-radius:50%;
+      background:var(--gold); transform:translateX(-50%);
+      box-shadow: 0 0 12px var(--gold), 0 0 24px rgba(200,169,110,0.6);
+    }
+    .logo-orbit-ring-2 {
+      position:absolute; inset:-50px; border-radius:50%;
+      border:1px solid rgba(200,169,110,0.06);
+      animation: orbitSpin 22s linear infinite reverse;
+    }
+    .logo-orbit-ring-2::before {
+      content:''; position:absolute; bottom:-3px; right:40%;
+      width:6px; height:6px; border-radius:50%;
+      background:rgba(124,58,237,0.8);
+      box-shadow: 0 0 12px var(--violet);
+    }
+    .logo-circle-main {
+      position:absolute; inset:0; border-radius:50%;
+      overflow:hidden; border:1px solid rgba(200,169,110,0.2);
+      box-shadow: 0 0 60px rgba(200,169,110,0.1), 0 0 120px rgba(200,169,110,0.05);
+      animation: floatLogo 5s ease-in-out infinite;
+    }
+    .logo-circle-main img { width:100%; height:100%; object-fit:cover; display:block; }
+    .logo-particles { position:absolute; inset:-80px; pointer-events:none; }
+    .p-dot {
+      position:absolute; border-radius:50%;
+      background:var(--gold); opacity:0;
+      animation: particleFloat 4s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%,100% { transform:scale(1); opacity:0.6; }
+      50%      { transform:scale(1.06); opacity:1; }
+    }
+    @keyframes orbitSpin { to { transform:rotate(360deg); } }
+    @keyframes floatLogo {
+      0%,100% { transform:translateY(0px); }
+      50%      { transform:translateY(-14px); }
+    }
+    @keyframes particleFloat {
+      0%   { opacity:0; transform:translateY(0) scale(0); }
+      50%  { opacity:0.6; }
+      100% { opacity:0; transform:translateY(-60px) scale(1.5); }
+    }
+    @keyframes shimmer {
+      0%   { background-position:-200% 0; }
+      100% { background-position:200% 0; }
+    }
+
+    /* ===== SECTION COMMON ===== */
+    section { padding:120px 40px; position:relative; }
+    .section-inner { max-width:1200px; margin:0 auto; }
+    .section-label {
+      display:inline-flex; align-items:center; gap:10px;
+      font-size:0.7rem; letter-spacing:0.28em; text-transform:uppercase;
+      color:var(--gold); margin-bottom:20px;
+    }
+    .section-label-line { width:28px; height:1px; background:var(--gold); }
+    .section-title {
+      font-family:'Cormorant Garamond',serif; font-weight:300;
+      font-size:clamp(2.2rem,4vw,3.6rem); line-height:1.1;
+      color:var(--cream); margin-bottom:20px;
+    }
+    .section-title em { font-style:italic; color:var(--gold); }
+    .section-lead {
+      font-size:1rem; line-height:1.8; color:var(--text);
+      max-width:540px; margin-bottom:60px;
+    }
+
+    /* ===== SAMPLES / GALLERY ===== */
+    #gallery-grid {
+      columns:3; column-gap:20px;
+    }
+    .gallery-item {
+      break-inside:avoid; margin-bottom:20px;
+      position:relative; overflow:hidden; border-radius:12px;
+      cursor:pointer;
+      border:1px solid var(--glass-border);
+      transition: transform 0.4s cubic-bezier(.2,.9,.3,1), box-shadow 0.4s;
+    }
+    .gallery-item:hover {
+      transform:translateY(-6px) scale(1.015);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.5), 0 0 40px rgba(200,169,110,0.08);
+      border-color:rgba(200,169,110,0.2);
+    }
+    .gallery-item img { width:100%; display:block; border-radius:12px; }
+    .gallery-item .gallery-shine {
+      position:absolute; inset:0; border-radius:12px;
+      background: linear-gradient(135deg, transparent 30%, rgba(255,255,255,0.05) 50%, transparent 70%);
+      background-size:200% 200%; opacity:0;
+      transition: opacity 0.3s;
+    }
+    .gallery-item:hover .gallery-shine { opacity:1; animation:shimmer 0.8s ease forwards; }
+    .gallery-overlay {
+      position:absolute; inset:0; border-radius:12px;
+      background:linear-gradient(to top, rgba(10,10,20,0.85) 0%, transparent 50%);
+      opacity:0; transition:opacity 0.35s;
+      display:flex; align-items:flex-end; padding:20px;
+    }
+    .gallery-item:hover .gallery-overlay { opacity:1; }
+    .gallery-overlay-title { font-family:'Cormorant Garamond',serif; font-size:1.1rem; color:var(--cream); }
+    /* Placeholder cards */
+    .gallery-placeholder {
+      width:100%; aspect-ratio:3/4;
+      background:linear-gradient(135deg,var(--ink-2) 0%, rgba(200,169,110,0.04) 100%);
+      border-radius:12px; display:flex; flex-direction:column;
+      align-items:center; justify-content:center; gap:12px;
+    }
+    .gallery-placeholder svg { opacity:0.2; }
+    .gallery-placeholder p { font-size:0.75rem; color:var(--text-dim); letter-spacing:0.1em; text-transform:uppercase; }
+
+    /* ===== MODAL LIGHTBOX ===== */
+    #lightbox {
+      position:fixed; inset:0; z-index:200;
+      background:rgba(5,5,12,0.92); backdrop-filter:blur(20px);
+      display:none; align-items:center; justify-content:center; padding:20px;
+    }
+    #lightbox.open { display:flex; }
+    .lb-container {
+      max-width:900px; width:100%; position:relative;
+      animation: lbOpen 0.4s cubic-bezier(.2,.9,.3,1);
+    }
+    @keyframes lbOpen {
+      from { opacity:0; transform:scale(0.92); }
+      to   { opacity:1; transform:scale(1); }
+    }
+    .lb-img { width:100%; border-radius:16px; max-height:80vh; object-fit:contain; }
+    .lb-close {
+      position:absolute; top:-16px; right:-16px;
+      width:44px; height:44px; border-radius:50%;
+      background:var(--gold); color:var(--ink);
+      border:none; font-size:1.1rem; cursor:pointer;
+      display:flex; align-items:center; justify-content:center;
+      font-weight:700; transition:transform 0.2s;
+    }
+    .lb-close:hover { transform:scale(1.1) rotate(90deg); }
+    .lb-nav {
+      position:absolute; top:50%; transform:translateY(-50%);
+      width:44px; height:44px; border-radius:50%;
+      background:rgba(200,169,110,0.15); border:1px solid var(--gold-dim);
+      color:var(--gold); cursor:pointer; display:flex; align-items:center; justify-content:center;
+      font-size:1.2rem; transition:background 0.2s;
+      backdrop-filter:blur(10px);
+    }
+    .lb-nav:hover { background:rgba(200,169,110,0.3); }
+    .lb-prev { left:-56px; }
+    .lb-next { right:-56px; }
+    .lb-caption {
+      margin-top:16px; text-align:center;
+      font-family:'Cormorant Garamond',serif; font-size:1.1rem;
+      color:var(--cream); opacity:0.8;
+    }
+
+    /* ===== WHY US / FEATURES ===== */
+    .features-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:24px; }
+    .feature-card {
+      padding:36px 30px; border-radius:var(--radius-xl);
+      border:1px solid var(--glass-border);
+      background:var(--glass-bg); position:relative; overflow:hidden;
+      transition:transform 0.35s cubic-bezier(.2,.9,.3,1), border-color 0.35s, box-shadow 0.35s;
+    }
+    .feature-card::before {
+      content:''; position:absolute; inset:0; border-radius:var(--radius-xl);
+      background:linear-gradient(135deg, rgba(200,169,110,0.05) 0%, transparent 60%);
+      opacity:0; transition:opacity 0.35s;
+    }
+    .feature-card:hover { transform:translateY(-8px); border-color:rgba(200,169,110,0.2); box-shadow:0 24px 60px rgba(0,0,0,0.3), 0 0 40px rgba(200,169,110,0.05); }
+    .feature-card:hover::before { opacity:1; }
+    .feature-icon { font-size:2rem; margin-bottom:20px; display:block; }
+    .feature-title { font-family:'Cormorant Garamond',serif; font-size:1.35rem; font-weight:600; color:var(--cream); margin-bottom:10px; }
+    .feature-desc { font-size:0.88rem; line-height:1.75; color:var(--text); }
+    .feature-number {
+      position:absolute; top:24px; right:24px;
+      font-family:'Cormorant Garamond',serif; font-size:4rem; font-weight:300;
+      color:rgba(200,169,110,0.06); line-height:1;
+    }
+
+    /* ===== PROCESS ===== */
+    .process-steps { display:flex; gap:0; position:relative; }
+    .process-steps::before {
+      content:''; position:absolute; top:28px; left:28px; right:28px; height:1px;
+      background:linear-gradient(to right, var(--gold-dim), rgba(200,169,110,0.08), var(--gold-dim));
+    }
+    .process-step {
+      flex:1; text-align:center; padding:20px;
+      opacity:0; transform:translateY(30px);
+    }
+    .step-num {
+      width:56px; height:56px; border-radius:50%;
+      background:var(--ink-2); border:1px solid var(--gold-dim);
+      display:inline-flex; align-items:center; justify-content:center;
+      font-family:'Cormorant Garamond',serif; font-size:1.4rem; font-weight:600; color:var(--gold);
+      margin-bottom:20px; position:relative; z-index:1;
+    }
+    .step-title { font-family:'Cormorant Garamond',serif; font-size:1.1rem; color:var(--cream); margin-bottom:8px; }
+    .step-desc { font-size:0.82rem; color:var(--text); line-height:1.7; }
+
+    /* ===== TESTIMONIALS ===== */
+    .testimonials-track-wrapper { overflow:hidden; }
+    .testimonials-track {
+      display:flex; gap:24px;
+      animation: scrollTrack 30s linear infinite;
+      width:max-content;
+    }
+    .testimonials-track:hover { animation-play-state:paused; }
+    @keyframes scrollTrack {
+      from { transform:translateX(0); }
+      to   { transform:translateX(-50%); }
+    }
+    .testimonial-card {
+      flex:0 0 320px; padding:32px;
+      border-radius:20px; border:1px solid var(--glass-border);
+      background:var(--glass-bg);
+    }
+    .testimonial-stars { color:var(--gold); font-size:0.9rem; margin-bottom:16px; letter-spacing:2px; }
+    .testimonial-text { font-family:'Cormorant Garamond',serif; font-size:1.05rem; font-style:italic; color:var(--cream); line-height:1.75; margin-bottom:20px; }
+    .testimonial-author { font-size:0.78rem; color:var(--text-dim); letter-spacing:0.1em; text-transform:uppercase; }
+
+    /* ===== BUY SECTION ===== */
+    #buy {
+      text-align:center;
+      background: radial-gradient(ellipse at center, rgba(200,169,110,0.04) 0%, transparent 70%);
+    }
+    .buy-headline {
+      font-family:'Cormorant Garamond',serif; font-size:clamp(2.5rem,5vw,4rem);
+      font-weight:300; color:var(--cream); line-height:1.1; margin-bottom:16px;
+    }
+    .buy-headline em { font-style:italic; color:var(--gold); }
+    .buy-sub { font-size:0.95rem; color:var(--text); margin-bottom:52px; }
+    .buy-buttons { display:flex; gap:20px; justify-content:center; flex-wrap:wrap; margin-bottom:32px; }
+
+    .btn-daraz {
+      display:inline-flex; align-items:center; gap:12px;
+      background:linear-gradient(135deg,#f85606 0%,#ff7833 100%);
+      color:#fff; font-weight:600; font-size:0.88rem;
+      padding:16px 40px; border-radius:50px; text-decoration:none;
+      letter-spacing:0.05em; text-transform:uppercase;
+      box-shadow:0 8px 32px rgba(248,86,6,0.3);
+      transition:transform 0.25s, box-shadow 0.25s;
+      position:relative; overflow:hidden;
+    }
+    .btn-daraz::before {
+      content:''; position:absolute; inset:0;
+      background:linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 60%);
+      border-radius:50px;
+    }
+    .btn-daraz:hover { transform:translateY(-4px); box-shadow:0 16px 48px rgba(248,86,6,0.4); }
+
+    .btn-whatsapp {
+      display:inline-flex; align-items:center; gap:12px;
+      background:linear-gradient(135deg,#25d366 0%,#128c7e 100%);
+      color:#fff; font-weight:600; font-size:0.88rem;
+      padding:16px 40px; border-radius:50px; text-decoration:none;
+      letter-spacing:0.05em; text-transform:uppercase;
+      box-shadow:0 8px 32px rgba(37,211,102,0.25);
+      transition:transform 0.25s, box-shadow 0.25s;
+      animation: buyPulse 3s ease-in-out infinite;
+    }
+    .btn-whatsapp:hover { transform:translateY(-4px); box-shadow:0 16px 48px rgba(37,211,102,0.4); animation:none; }
+    @keyframes buyPulse {
+      0%,100% { box-shadow:0 8px 32px rgba(37,211,102,0.25); }
+      50% { box-shadow:0 8px 48px rgba(37,211,102,0.45), 0 0 0 8px rgba(37,211,102,0.05); }
+    }
+
+    /* ===== FAQ ===== */
+    .faq-list { max-width:760px; margin:0 auto; }
+    .faq-item {
+      border-bottom:1px solid var(--glass-border);
+      overflow:hidden;
+    }
+    .faq-q {
+      width:100%; padding:22px 0; text-align:left;
+      background:none; border:none; cursor:pointer;
+      display:flex; align-items:center; justify-content:space-between; gap:20px;
+      font-family:'Cormorant Garamond',serif; font-size:1.15rem; color:var(--cream);
+      transition:color 0.25s;
+    }
+    .faq-q:hover { color:var(--gold-light); }
+    .faq-icon {
+      width:28px; height:28px; border-radius:50%;
+      border:1px solid var(--glass-border);
+      display:flex; align-items:center; justify-content:center;
+      flex-shrink:0; font-size:1rem; color:var(--gold);
+      transition:transform 0.35s, background 0.25s, border-color 0.25s;
+    }
+    .faq-item.open .faq-icon { transform:rotate(45deg); background:var(--gold-dim); border-color:var(--gold-dim); }
+    .faq-a {
+      max-height:0; overflow:hidden;
+      transition:max-height 0.45s cubic-bezier(.2,.9,.3,1), padding 0.3s;
+    }
+    .faq-a-inner { padding:0 0 22px; font-size:0.9rem; line-height:1.8; color:var(--text); }
+    .faq-item.open .faq-a { max-height:400px; }
+
+    /* Hidden T&C inside FAQ */
+    #tc-toggle { color:var(--text-dim); font-size:0.78rem; text-decoration:underline; cursor:pointer; background:none; border:none; letter-spacing:0.05em; padding:8px 0; display:block; margin:0 auto 0 0; }
+    #tc-panel {
+      max-height:0; overflow:hidden;
+      transition:max-height 0.6s cubic-bezier(.2,.9,.3,1);
+    }
+    #tc-panel.open { max-height:4000px; }
+    .tc-content {
+      padding:32px; border-radius:16px; border:1px solid var(--glass-border);
+      background:var(--glass-bg); margin-top:16px;
+    }
+    .tc-content h4 { font-family:'Cormorant Garamond',serif; font-size:1.4rem; color:var(--cream); margin-bottom:20px; }
+    .tc-section { margin-bottom:20px; }
+    .tc-section h5 { font-size:0.82rem; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:var(--gold); margin-bottom:8px; }
+    .tc-section p, .tc-section li { font-size:0.85rem; line-height:1.8; color:var(--text); }
+    .tc-section ul { padding-left:20px; }
+
+    /* ===== CONTACT ===== */
+    #contact { background:linear-gradient(180deg,transparent 0%,rgba(200,169,110,0.02) 100%); }
+    .social-grid { display:flex; gap:16px; flex-wrap:wrap; justify-content:center; margin-top:48px; }
+    .social-pill {
+      display:inline-flex; align-items:center; gap:10px;
+      padding:12px 24px; border-radius:50px;
+      border:1px solid var(--glass-border); background:var(--glass-bg);
+      text-decoration:none; color:var(--text);
+      font-size:0.82rem; letter-spacing:0.06em; text-transform:uppercase;
+      transition:all 0.3s cubic-bezier(.2,.9,.3,1);
+      backdrop-filter:blur(10px);
+    }
+    .social-pill:hover {
+      transform:translateY(-4px) scale(1.04);
+      border-color:rgba(200,169,110,0.35);
+      color:var(--gold-light);
+      box-shadow:0 12px 32px rgba(0,0,0,0.3), 0 0 20px rgba(200,169,110,0.1);
+    }
+    .social-pill svg { width:18px; height:18px; flex-shrink:0; }
+
+    /* ===== FOOTER ===== */
+    footer {
+      padding:48px 40px; text-align:center;
+      border-top:1px solid var(--glass-border);
+    }
+    .footer-brand {
+      font-family:'Cormorant Garamond',serif; font-size:1.6rem; font-weight:300;
+      color:var(--cream); letter-spacing:0.06em; margin-bottom:6px;
+    }
+    .footer-tag {
+      font-family:'Playfair Display',serif; font-style:italic;
+      font-size:0.88rem; color:var(--gold); opacity:0.7; margin-bottom:24px;
+    }
+    .footer-copy { font-size:0.75rem; color:var(--text-dim); letter-spacing:0.06em; }
+
+    /* ===== SCROLL TO TOP ===== */
+    #scroll-top {
+      position:fixed; bottom:28px; right:28px; z-index:50;
+      width:44px; height:44px; border-radius:50%;
+      background:rgba(200,169,110,0.15); border:1px solid var(--gold-dim);
+      color:var(--gold); cursor:pointer; display:flex; align-items:center; justify-content:center;
+      backdrop-filter:blur(10px); font-size:1.1rem;
+      opacity:0; transform:translateY(10px);
+      transition:opacity 0.3s, transform 0.3s;
+    }
+    #scroll-top.visible { opacity:1; transform:translateY(0); }
+    #scroll-top:hover { background:rgba(200,169,110,0.25); }
+
+    /* ===== REVEAL ANIMATIONS ===== */
+    .reveal { opacity:0; transform:translateY(40px); }
+    .reveal.visible { opacity:1; transform:translateY(0); transition:opacity 0.7s cubic-bezier(.2,.9,.3,1), transform 0.7s cubic-bezier(.2,.9,.3,1); }
+    .reveal-delay-1 { transition-delay:0.1s !important; }
+    .reveal-delay-2 { transition-delay:0.2s !important; }
+    .reveal-delay-3 { transition-delay:0.3s !important; }
+    .reveal-delay-4 { transition-delay:0.4s !important; }
+
+    /* ===== DIVIDER ===== */
+    .section-divider {
+      max-width:1200px; margin:0 auto;
+      height:1px; background:linear-gradient(to right,transparent,var(--glass-border),transparent);
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width:900px) {
+      .hero-inner { grid-template-columns:1fr; text-align:center; gap:60px; }
+      .hero-sub { margin:0 auto 44px; }
+      .hero-actions { justify-content:center; }
+      .logo-orbit { width:260px; height:260px; }
+      #gallery-grid { columns:2; }
+      .process-steps { flex-direction:column; gap:24px; }
+      .process-steps::before { display:none; }
+      .lb-prev { left:-44px; }
+      .lb-next { right:-44px; }
+    }
+    @media (max-width:600px) {
+      section { padding:80px 20px; }
+      #navbar { padding:16px 20px; }
+      #navbar.scrolled { padding:10px 20px; }
+      .hero-inner { gap:40px; }
+      .logo-orbit { width:220px; height:220px; }
+      #gallery-grid { columns:1; }
+      .buy-buttons { flex-direction:column; align-items:center; }
+      .social-grid { gap:10px; }
+      #hamburger { display:flex; }
+      .nav-links { display:none; }
+      .lb-prev,.lb-next { display:none; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      *, *::before, *::after { animation-duration:0.01ms !important; transition-duration:0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+<div id="cursor-trail"></div>
+
+<!-- Animated Background Canvas -->
+<canvas id="bg-canvas"></canvas>
+<div class="noise-overlay"></div>
+
+<!-- ===== NAV ===== -->
+<nav id="navbar" role="navigation" aria-label="Main Navigation">
+  <div class="nav-inner">
+    <a href="#hero" class="nav-logo" aria-label="Sapna Creations Home">
+      <div class="nav-logo-img">
+        <img src="images/logo.jpg" alt="Sapna Creations" onerror="this.parentElement.style.background='rgba(200,169,110,0.1)'" />
+      </div>
+      <div>
+        <span class="nav-brand">Sapna Creations</span>
+        <span style="font-family:'Playfair Display',serif; font-style:italic; font-size:0.88rem; color:rgba(200,169,110,0.7); letter-spacing:0.06em; display:block; line-height:1;">Every sketch is a story</span>
+      </div>
+    </a>
+    <ul class="nav-links" role="list">
+      <li><a href="#hero" class="nav-link active">Home</a></li>
+      <li><a href="#samples" class="nav-link">Samples</a></li>
+      <li><a href="#faqs" class="nav-link">FAQs</a></li>
+      <li><a href="#buy" class="nav-link nav-cta">Buy Now</a></li>
+      <li><a href="#contact" class="nav-link">Contact</a></li>
+    </ul>
+    <button id="hamburger" aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div id="mobile-menu" role="dialog" aria-label="Mobile Navigation" aria-hidden="true">
+  <a href="#hero" class="mobile-link">Home</a>
+  <a href="#samples" class="mobile-link">Samples</a>
+  <a href="#faqs" class="mobile-link">FAQs</a>
+  <a href="#buy" class="mobile-link">Buy Now</a>
+  <a href="#contact" class="mobile-link">Contact</a>
+</div>
+
+<!-- ===== PAGE ===== -->
+<main class="page">
+
+  <!-- HERO -->
+  <section id="hero" aria-label="Hero">
+    <div class="hero-inner">
+      <div class="hero-content">
+        <div class="hero-eyebrow reveal">
+          <span class="hero-eyebrow-line"></span>
+          Handmade Pencil Portraits
+        </div>
+        <h1 class="hero-headline reveal reveal-delay-1">
+          Turn Your <em>Memories</em><br />Into Timeless Art
+        </h1>
+        <p class="hero-tagline reveal reveal-delay-2">every sketch is a story</p>
+        <p class="hero-sub reveal reveal-delay-2">
+          Handmade realistic pencil sketches crafted with passion and precision — on premium A4 paper. The perfect personal gift.
+        </p>
+        <div class="hero-actions reveal reveal-delay-3">
+          <a href="#samples" class="btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            Explore Samples
+          </a>
+          <a href="#buy" class="btn-ghost">
+            Order Now
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-visual reveal reveal-delay-2">
+        <div class="logo-orbit" id="logoOrbit">
+          <div class="logo-glow-ring"></div>
+          <div class="logo-orbit-ring"></div>
+          <div class="logo-orbit-ring-2"></div>
+          <a href="#buy" class="logo-circle-main" aria-label="Order a sketch">
+            <img src="images/logo.jpg" alt="Sapna Creations — Premium Pencil Sketches"
+              onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect fill=%22%230d0d1c%22 width=%22100%22 height=%22100%22/><text y=%2250%25%22 x=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2212%22 fill=%22%23c8a96e%22>SC</text></svg>'" />
+          </a>
+          <div class="logo-particles" id="logoParticles"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- SAMPLES -->
+  <section id="samples" aria-label="Sketch Samples">
+    <div class="section-inner">
+      <div class="section-label reveal"><span class="section-label-line"></span> Portfolio</div>
+      <h2 class="section-title reveal reveal-delay-1">Every Sketch <em>Tells a Story</em></h2>
+      <p class="section-lead reveal reveal-delay-2">Browse handcrafted portraits — each one drawn by hand using traditional pencil techniques on A4 paper.</p>
+
+      <div id="gallery-grid" role="list" aria-label="Sketch gallery"></div>
+      <div style="text-align:center; margin-top:32px;">
+        <button id="view-more-btn" onclick="toggleMoreSamples()" class="btn-ghost">
+          ✦ View More Samples
+        </button>
+      </div>
+
+      <div style="text-align:center;margin-top:48px" class="reveal">
+        <a href="#buy" class="btn-ghost">Order Your Sketch →</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- WHY CHOOSE US -->
+  <section id="why" aria-label="Why Choose Sapna Creations">
+    <div class="section-inner">
+      <div class="section-label reveal"><span class="section-label-line"></span> Our Promise</div>
+      <h2 class="section-title reveal reveal-delay-1">Why Choose <em>Sapna Creations</em></h2>
+      <div class="features-grid">
+        <div class="feature-card reveal reveal-delay-1">
+          <span class="feature-number">01</span>
+          <span class="feature-icon">✏️</span>
+          <h3 class="feature-title">100% Handmade</h3>
+          <p class="feature-desc">Every line drawn by hand. No digital software, no AI — just pencil on premium paper, crafted with genuine skill.</p>
+        </div>
+        <div class="feature-card reveal reveal-delay-2">
+          <span class="feature-number">02</span>
+          <span class="feature-icon">⭐</span>
+          <h3 class="feature-title">Premium Quality</h3>
+          <p class="feature-desc">A4 sketch paper, professional-grade pencils, and meticulous attention to light, shadow, and expression.</p>
+        </div>
+        <div class="feature-card reveal reveal-delay-3">
+          <span class="feature-number">03</span>
+          <span class="feature-icon">🎁</span>
+          <h3 class="feature-title">Perfect Gifting</h3>
+          <p class="feature-desc">Birthdays, anniversaries, weddings, Mother's Day — a handmade portrait is a gift they'll treasure forever.</p>
+        </div>
+        <div class="feature-card reveal reveal-delay-4">
+          <span class="feature-number">04</span>
+          <span class="feature-icon">📦</span>
+          <h3 class="feature-title">Safe Delivery</h3>
+          <p class="feature-desc">Carefully rolled in a protective tube — your sketch arrives pristine, never folded or creased.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- PROCESS -->
+  <section id="process" aria-label="Order Process">
+    <div class="section-inner">
+      <div class="section-label reveal"><span class="section-label-line"></span> How It Works</div>
+      <h2 class="section-title reveal reveal-delay-1">Simple <em>Order Process</em></h2>
+      <div class="process-steps" id="processSteps">
+        <div class="process-step" data-step="0">
+          <div class="step-num">1</div>
+          <h3 class="step-title">Place Your Order</h3>
+          <p class="step-desc">Order via Daraz or WhatsApp. Choose your shading style — light or dark.</p>
+        </div>
+        <div class="process-step" data-step="1">
+          <div class="step-num">2</div>
+          <h3 class="step-title">Send Your Photo</h3>
+          <p class="step-desc">Share a clear, high-resolution close-up photo after ordering.</p>
+        </div>
+        <div class="process-step" data-step="2">
+          <div class="step-num">3</div>
+          <h3 class="step-title">Artist Creates</h3>
+          <p class="step-desc">Your portrait is hand-drawn with care, capturing every detail.</p>
+        </div>
+        <div class="process-step" data-step="3">
+          <div class="step-num">4</div>
+          <h3 class="step-title">Delivered to You</h3>
+          <p class="step-desc">Packed securely in a protective tube and shipped to your door.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- TESTIMONIALS -->
+  <section id="testimonials" aria-label="Customer Reviews">
+    <div class="section-inner">
+      <div class="section-label reveal" style="justify-content:center"><span class="section-label-line"></span> Reviews <span class="section-label-line"></span></div>
+      <h2 class="section-title reveal reveal-delay-1" style="text-align:center">What Clients <em>Say</em></h2>
+    </div>
+    <div class="testimonials-track-wrapper" style="margin-top:48px">
+      <div class="testimonials-track" id="testimonialsTrack"></div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- BUY NOW -->
+  <section id="buy" aria-label="Order Now">
+    <div class="section-inner" style="text-align:center">
+      <div class="section-label reveal" style="justify-content:center"><span class="section-label-line"></span> Order Now <span class="section-label-line"></span></div>
+      <h2 class="buy-headline reveal reveal-delay-1">Ready To Turn Your<br /><em>Photo Into Art?</em></h2>
+      <p class="buy-sub reveal reveal-delay-2">Order directly on Daraz or reach us on WhatsApp for a personalised experience.</p>
+      <div class="buy-buttons reveal reveal-delay-3">
+        <a href="https://s.daraz.pk/s.bCbPu" target="_blank" rel="noopener noreferrer" class="btn-daraz" aria-label="Order on Daraz">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          Order on Daraz
+        </a>
+        <a href="https://wa.me/923000000000?text=Hi%2C%20I%20would%20like%20to%20order%20a%20handmade%20pencil%20sketch%20from%20Sapna%20Creations." target="_blank" rel="noopener noreferrer" class="btn-whatsapp" aria-label="Order on WhatsApp">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+          WhatsApp Order
+        </a>
+      </div>
+      <p class="reveal" style="font-size:0.8rem;color:var(--text-dim);letter-spacing:0.05em;">
+        💬 WhatsApp is recommended for custom requirements & direct communication
+      </p>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- FAQs -->
+  <section id="faqs" aria-label="Frequently Asked Questions">
+    <div class="section-inner">
+      <div class="section-label reveal"><span class="section-label-line"></span> FAQs</div>
+      <h2 class="section-title reveal reveal-delay-1">Frequently Asked <em>Questions</em></h2>
+
+      <div class="faq-list reveal reveal-delay-2">
+
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">
+            Is the sketch handmade or digitally created?
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-a" role="region"><div class="faq-a-inner">Every portrait is 100% handmade using pencils on paper. No digital drawing software or AI-generated artwork is used.</div></div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">
+            What size will my sketch be?
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-a" role="region"><div class="faq-a-inner">All sketches are created on standard A4 size sketch paper (8.3 × 11.7 inches), making them easy to frame and display.</div></div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">
+            What kind of photo should I send?
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-a" role="region"><div class="faq-a-inner">For the best results, please send a clear, high-resolution, close-up photo with the face clearly visible. Better photos allow for more accurate details, shading, and expressions.</div></div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">
+            Can I send an old or low-quality photo?
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-a" role="region"><div class="faq-a-inner">You may send any photo, but the final sketch quality depends heavily on the photo quality. Clear photos produce more realistic and detailed sketches.</div></div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">
+            Can you draw more than one person in a sketch?
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-a" role="region"><div class="faq-a-inner">Yes. However, additional charges apply for each extra person or object included in the artwork.</div></div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">
+            Do you provide framing?
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-a" role="region"><div class="faq-a-inner">No. Frames are not included because they can be damaged during shipping. Customers can easily choose and purchase a frame locally according to their personal preference.</div></div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">
+            What pencil shading styles are available?
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-a" role="region"><div class="faq-a-inner">You can choose between: <strong>Light Shading</strong> (soft, clean, elegant appearance) or <strong>Dark Shading</strong> (more realistic, detailed, and dramatic appearance).</div></div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">
+            How do I place an order?
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-a" role="region"><div class="faq-a-inner">Simply place your order on Daraz or message us on WhatsApp, send your photo after ordering, and your custom sketch will be created based on the image provided.</div></div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">
+            How long does it take to complete a sketch?
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-a" role="region"><div class="faq-a-inner">Completion time may vary depending on workload and sketch complexity. Customers will be informed if additional time is required.</div></div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">
+            Is this a good gift option?
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-a" role="region"><div class="faq-a-inner">Absolutely. Handmade portraits make memorable gifts for birthdays, anniversaries, weddings, engagements, Mother's Day, Father's Day, Valentine's Day, and many other special occasions.</div></div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">
+            How is the sketch packaged?
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-a" role="region"><div class="faq-a-inner">The sketch is never folded. It is carefully rolled and packed inside a sturdy protective tube to help ensure safe delivery.</div></div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">
+            Will the final sketch look exactly like the photo?
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-a" role="region"><div class="faq-a-inner">The sketch will closely resemble the provided photo while maintaining the natural characteristics of hand-drawn artwork. Small artistic variations are expected and make each piece unique.</div></div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">
+            Can I order a sketch of someone as a surprise gift?
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-a" role="region"><div class="faq-a-inner">Yes. As long as you provide a suitable reference photo, a sketch can be created as a personalised gift for someone special.</div></div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">
+            Can I request modifications before shipping?
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-a" role="region"><div class="faq-a-inner">Minor adjustments may be possible during the drawing process. Requests should be communicated as early as possible before sketching is complete.</div></div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">
+            Is every sketch unique?
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-a" role="region"><div class="faq-a-inner">Yes. Since each portrait is drawn by hand, every sketch is unique and may have slight artistic variations — making it truly one of a kind.</div></div>
+        </div>
+
+        <!-- Terms & Conditions hidden at bottom of FAQs -->
+        <div style="padding:24px 0; border-top:1px solid var(--glass-border); margin-top:8px;">
+          <button id="tc-toggle" aria-expanded="false" aria-controls="tc-panel">
+            + View Terms &amp; Conditions
+          </button>
+          <div id="tc-panel" role="region" aria-labelledby="tc-toggle">
+            <div class="tc-content">
+              <h4>Terms &amp; Conditions — Sapna Creations</h4>
+
+              <div class="tc-section">
+                <h5>1. Handmade Artwork Policy</h5>
+                <p>All portraits are individually hand-drawn using traditional pencil sketching techniques. Minor artistic variations are natural and expected, making every sketch unique.</p>
+              </div>
+              <div class="tc-section">
+                <h5>2. Photo Quality Requirement</h5>
+                <p>The customer is responsible for providing a clear, high-quality reference photo. Blurry, heavily filtered, low-resolution, dark, or distant photos may affect final sketch quality. Sapna Creations is not responsible for detail limitations caused by poor-quality reference images.</p>
+              </div>
+              <div class="tc-section">
+                <h5>3. Additional Persons or Objects</h5>
+                <p>The listed product price covers one subject only. Additional people, pets, vehicles, backgrounds, or objects may incur extra charges. Discuss requirements before ordering.</p>
+              </div>
+              <div class="tc-section">
+                <h5>4. Artistic Interpretation</h5>
+                <p>Handmade sketches are artistic recreations, not photographic reproductions. Small artistic differences are normal and acceptable.</p>
+              </div>
+              <div class="tc-section">
+                <h5>5. Order Process</h5>
+                <p>Place your order on Daraz, send the reference photo, confirm any special requirements. Production begins only after the required photo and information have been received.</p>
+              </div>
+              <div class="tc-section">
+                <h5>6. Changes After Production Begins</h5>
+                <p>Once sketching has started, major changes may not be possible. Carefully review your photo before submission.</p>
+              </div>
+              <div class="tc-section">
+                <h5>7. Framing Policy</h5>
+                <p>Frames are not included with any order unless explicitly stated, to reduce shipping risks and allow personal frame selection.</p>
+              </div>
+              <div class="tc-section">
+                <h5>8. Packaging and Delivery</h5>
+                <p>Sketches are never folded — they are rolled and packed in protective tubes. Sapna Creations is not responsible for damages caused by courier mishandling after dispatch.</p>
+              </div>
+              <div class="tc-section">
+                <h5>9. Delivery Time</h5>
+                <p>Delivery times vary depending on order volume, artwork complexity, courier performance, public holidays, and weather conditions. Estimated delivery times are not guaranteed.</p>
+              </div>
+              <div class="tc-section">
+                <h5>10. Intellectual Property</h5>
+                <p>All artwork, photographs, product images, designs, and listing content remain the intellectual property of Sapna Creations. Unauthorized reproduction, resale, or commercial use is prohibited without written permission.</p>
+              </div>
+              <div class="tc-section">
+                <h5>11. Right to Refuse Orders</h5>
+                <p>Sapna Creations reserves the right to decline any order containing inappropriate content, violating laws or regulations, or that cannot be completed to an acceptable standard.</p>
+              </div>
+              <div class="tc-section">
+                <h5>12. Acceptance of Terms</h5>
+                <p>By placing an order, the customer confirms they have read, understood, and agreed to these Terms &amp; Conditions.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /faq-list -->
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- CONTACT -->
+  <section id="contact" aria-label="Contact">
+    <div class="section-inner" style="text-align:center">
+      <div class="section-label reveal" style="justify-content:center"><span class="section-label-line"></span> Get In Touch <span class="section-label-line"></span></div>
+      <h2 class="section-title reveal reveal-delay-1" style="text-align:center">Connect <em>With Us</em></h2>
+      <p class="section-lead reveal reveal-delay-2" style="margin:0 auto 0; text-align:center">Find us on social media or order directly via the links below. All handles: <strong style="color:var(--gold)">@sapnacreationspk</strong></p>
+
+      <div class="social-grid reveal reveal-delay-3">
+        <!-- Facebook -->
+        <a href="https://www.facebook.com/sapnacreationspk" target="_blank" rel="noopener noreferrer" class="social-pill" aria-label="Facebook">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+          Facebook
+        </a>
+        <!-- Instagram -->
+        <a href="https://www.instagram.com/sapnacreationspk" target="_blank" rel="noopener noreferrer" class="social-pill" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+          Instagram
+        </a>
+        <!-- TikTok -->
+        <a href="https://www.tiktok.com/@sapnacreationspk" target="_blank" rel="noopener noreferrer" class="social-pill" aria-label="TikTok">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>
+          TikTok
+        </a>
+        <!-- Pinterest -->
+        <a href="https://www.pinterest.com/sapnacreationspk" target="_blank" rel="noopener noreferrer" class="social-pill" aria-label="Pinterest">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.373 0 0 5.372 0 12c0 5.084 3.163 9.426 7.627 11.174-.105-.949-.2-2.405.042-3.441.218-.937 1.407-5.965 1.407-5.965s-.359-.719-.359-1.782c0-1.668.967-2.914 2.171-2.914 1.023 0 1.518.769 1.518 1.69 0 1.029-.655 2.568-.994 3.995-.283 1.194.599 2.169 1.777 2.169 2.133 0 3.772-2.249 3.772-5.495 0-2.873-2.064-4.882-5.012-4.882-3.414 0-5.418 2.561-5.418 5.207 0 1.031.397 2.138.893 2.738a.36.36 0 0 1 .083.345l-.333 1.36c-.053.22-.174.267-.402.161-1.499-.698-2.436-2.889-2.436-4.649 0-3.785 2.75-7.262 7.929-7.262 4.163 0 7.398 2.967 7.398 6.931 0 4.136-2.607 7.464-6.227 7.464-1.216 0-2.359-.632-2.75-1.378l-.748 2.853c-.271 1.043-1.002 2.35-1.492 3.146C9.57 23.812 10.763 24 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0z"/></svg>
+          Pinterest
+        </a>
+        <!-- WhatsApp -->
+        <a href="https://wa.me/923000000000?text=Hi%2C%20I%20want%20to%20order%20a%20sketch%20from%20Sapna%20Creations." target="_blank" rel="noopener noreferrer" class="social-pill" aria-label="WhatsApp">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+          WhatsApp
+        </a>
+        <!-- Daraz -->
+        <a href="https://s.daraz.pk/s.bCbPu" target="_blank" rel="noopener noreferrer" class="social-pill" aria-label="Daraz Store">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          Daraz Store
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main><!-- /page -->
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">Sapna Creations</div>
+  <div class="footer-tag">every sketch is a story</div>
+  <p class="footer-copy">© 2025 Sapna Creations — All rights reserved &nbsp;·&nbsp; @sapnacreationspk</p>
+</footer>
+
+<!-- Lightbox -->
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Sketch preview">
+  <div class="lb-container">
+    <button class="lb-close" id="lb-close" aria-label="Close preview">✕</button>
+    <button class="lb-nav lb-prev" id="lb-prev" aria-label="Previous">‹</button>
+    <button class="lb-nav lb-next" id="lb-next" aria-label="Next">›</button>
+    <img id="lb-img" src="" alt="" class="lb-img" />
+    <p id="lb-caption" class="lb-caption"></p>
+  </div>
+</div>
+
+<!-- Scroll Top -->
+<button id="scroll-top" aria-label="Scroll to top">↑</button>
+
+<script>
+/* ===== GALLERY DATA =====
+   To add new samples: add objects to this array.
+   img: path to image (e.g. 'images/sketch3.jpg')
+   title: name shown in modal caption
+   To auto-load all images in /images/ folder on a server,
+   list them here manually (GitHub Pages doesn't support directory listing).
+*/
+const GALLERY = [
+  { img:'images/sample1.jpg', title:'Custom Portrait — Sketch #001' },
+  { img:'images/sample2.jpg', title:'Custom Portrait — Sketch #002' },
+  { img:'images/sample3.jpg', title:'Custom Portrait — Sketch #003' },
+  { img:'images/sample4.jpg', title:'Custom Portrait — Sketch #004' },
+  { img:'images/sample5.jpg', title:'Custom Portrait — Sketch #005' },
+  { img:'images/sample6.jpg', title:'Custom Portrait — Sketch #006' },
+  { img:'images/sample7.jpg', title:'Custom Portrait — Sketch #007' },
+  { img:'images/sample8.jpg', title:'Custom Portrait — Sketch #008' },
+  { img:'images/sample9.jpg', title:'Custom Portrait — Sketch #009' },
+  { img:'images/sample10.jpg', title:'Custom Portrait — Sketch #010' },
+  { img:'images/sample11.jpg', title:'Custom Portrait — Sketch #011' },
+  { img:'images/sample12.jpg', title:'Custom Portrait — Sketch #012' },
+  { img:'images/sample13.jpg', title:'Custom Portrait — Sketch #013' },
+  { img:'images/sample14.jpg', title:'Custom Portrait — Sketch #014' },
+  { img:'images/sample15.jpg', title:'Custom Portrait — Sketch #015' },
+  { img:'images/sample16.jpg', title:'Custom Portrait — Sketch #016' },
+  { img:'images/sample17.jpg', title:'Custom Portrait — Sketch #017' },
+  { img:'images/sample18.jpg', title:'Custom Portrait — Sketch #018' },
+  { img:'images/sample19.jpg', title:'Custom Portrait — Sketch #019' },
+  { img:'images/sample20.jpg', title:'Custom Portrait — Sketch #020' },
+  { img:'images/sample21.jpg', title:'Custom Portrait — Sketch #021' },
+];
+
+const TESTIMONIALS = [
+  { text:'Absolutely mesmerising — the sketch of my mother brought tears to her eyes. The details are remarkable.', author:'Fatima R., Lahore' },
+  { text:'I ordered as an anniversary gift. My husband was speechless. The shading and likeness are stunning.', author:'Ayesha K., Karachi' },
+  { text:'Best gift I have ever given. The artist captured my father\'s smile perfectly. Highly recommended!', author:'Hassan M., Islamabad' },
+  { text:'Incredible quality for the price. Ordered on WhatsApp, received within the week. Will order again.', author:'Zara S., Rawalpindi' },
+  { text:'I was sceptical at first, but the result exceeded every expectation. A true work of art.', author:'Bilal T., Faisalabad' },
+  { text:'The packaging was excellent — arrived perfectly rolled and undamaged. The portrait is breathtaking.', author:'Nadia H., Multan' },
+];
+
+/* ===== CURSOR ===== */
+const dot  = document.getElementById('cursor-dot');
+const ring = document.getElementById('cursor-ring');
+const trail= document.getElementById('cursor-trail');
+let mx=0,my=0,rx=0,ry=0,tx=0,ty=0;
+document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; });
+(function animCursor(){
+  rx = rx + (mx-rx)*0.15; ry = ry + (my-ry)*0.15;
+  tx = tx + (mx-tx)*0.07; ty = ty + (my-ty)*0.07;
+  dot.style.left   = mx+'px'; dot.style.top    = my+'px';
+  ring.style.left  = rx+'px'; ring.style.top   = ry+'px';
+  trail.style.left = tx+'px'; trail.style.top  = ty+'px';
+  requestAnimationFrame(animCursor);
+})();
+document.querySelectorAll('a,button').forEach(el => {
+  el.addEventListener('mouseenter',()=>{ ring.style.width='56px'; ring.style.height='56px'; ring.style.borderColor='rgba(200,169,110,0.6)'; });
+  el.addEventListener('mouseleave',()=>{ ring.style.width='36px'; ring.style.height='36px'; ring.style.borderColor='rgba(200,169,110,0.4)'; });
+});
+
+/* ===== BACKGROUND CANVAS ===== */
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let W,H;
+function resizeCanvas(){ W=canvas.width=window.innerWidth; H=canvas.height=window.innerHeight; }
+window.addEventListener('resize',resizeCanvas); resizeCanvas();
+
+// Floating particles
+const PARTICLES = Array.from({length:60},()=>({
+  x:Math.random()*W, y:Math.random()*H,
+  vx:(Math.random()-0.5)*0.18, vy:(Math.random()-0.5)*0.18,
+  r:Math.random()*1.6+0.3,
+  a:Math.random()*0.4+0.05,
+  gold: Math.random()>0.6
+}));
+
+// Aurora blobs
+const BLOBS = [
+  {x:0.2,y:0.3, r:0.38, c:'rgba(124,58,237,0.04)', t:0,  sp:0.0007},
+  {x:0.8,y:0.2, r:0.45, c:'rgba(200,169,110,0.03)', t:2,  sp:0.0005},
+  {x:0.5,y:0.8, r:0.35, c:'rgba(14,165,233,0.03)',  t:4,  sp:0.0009},
+  {x:0.15,y:0.7,r:0.3,  c:'rgba(200,169,110,0.02)', t:1.5,sp:0.0006},
+];
+
+let frame=0;
+function drawBG(){
+  ctx.clearRect(0,0,W,H);
+  // Draw aurora blobs
+  BLOBS.forEach(b=>{
+    b.t+=b.sp;
+    const bx = (b.x + Math.sin(b.t)*0.08)*W;
+    const by = (b.y + Math.cos(b.t*0.7)*0.06)*H;
+    const grad = ctx.createRadialGradient(bx,by,0,bx,by,b.r*Math.min(W,H));
+    grad.addColorStop(0,b.c); grad.addColorStop(1,'transparent');
+    ctx.fillStyle=grad; ctx.beginPath(); ctx.arc(bx,by,b.r*Math.min(W,H),0,Math.PI*2); ctx.fill();
+  });
+  // Draw particles
+  PARTICLES.forEach(p=>{
+    p.x+=p.vx; p.y+=p.vy;
+    if(p.x<0)p.x=W; if(p.x>W)p.x=0;
+    if(p.y<0)p.y=H; if(p.y>H)p.y=0;
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle = p.gold ? `rgba(200,169,110,${p.a})` : `rgba(200,196,188,${p.a*0.4})`;
+    ctx.fill();
+  });
+  frame++; requestAnimationFrame(drawBG);
+}
+drawBG();
+
+/* ===== NAVBAR ===== */
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll',()=>{
+  navbar.classList.toggle('scrolled', window.scrollY>50);
+  document.getElementById('scroll-top').classList.toggle('visible', window.scrollY>400);
+}, {passive:true});
+
+// Hamburger
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobile-menu');
+hamburger.addEventListener('click',()=>{
+  const open = hamburger.classList.toggle('open');
+  mobileMenu.classList.toggle('open');
+  hamburger.setAttribute('aria-expanded', open);
+  mobileMenu.setAttribute('aria-hidden', !open);
+});
+document.querySelectorAll('.mobile-link').forEach(l=>l.addEventListener('click',()=>{
+  hamburger.classList.remove('open'); mobileMenu.classList.remove('open');
+  hamburger.setAttribute('aria-expanded','false'); mobileMenu.setAttribute('aria-hidden','true');
+}));
+
+// Active nav on scroll
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-link');
+const observer = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      navLinks.forEach(l=>l.classList.remove('active'));
+      const active = document.querySelector(`.nav-link[href="#${e.target.id}"]`);
+      if(active) active.classList.add('active');
+    }
+  });
+},{threshold:0.3});
+sections.forEach(s=>observer.observe(s));
+
+/* ===== LOGO 3D TILT ===== */
+const orbit = document.getElementById('logoOrbit');
+if(orbit){
+  orbit.addEventListener('mousemove',e=>{
+    const r = orbit.getBoundingClientRect();
+    const cx=r.left+r.width/2, cy=r.top+r.height/2;
+    const dx=(e.clientX-cx)/(r.width/2), dy=(e.clientY-cy)/(r.height/2);
+    orbit.style.transform = `perspective(600px) rotateX(${-dy*10}deg) rotateY(${dx*10}deg)`;
+  });
+  orbit.addEventListener('mouseleave',()=>{ orbit.style.transform=''; });
+}
+
+/* ===== LOGO PARTICLES ===== */
+const pContainer = document.getElementById('logoParticles');
+if(pContainer){
+  for(let i=0;i<12;i++){
+    const dot2=document.createElement('div'); dot2.className='p-dot';
+    const size=Math.random()*4+2;
+    dot2.style.cssText=`width:${size}px;height:${size}px;
+      left:${20+Math.random()*60}%;top:${20+Math.random()*60}%;
+      animation-delay:${Math.random()*4}s;
+      animation-duration:${3+Math.random()*3}s;
+      opacity:${Math.random()>0.5?1:0}`;
+    pContainer.appendChild(dot2);
+  }
+}
+
+/* ===== GALLERY ===== */
+const galleryGrid = document.getElementById('gallery-grid');
+let currentIdx=0;
+
+function buildGallery(){
+  galleryGrid.innerHTML='';
+  GALLERY.forEach((item,i)=>{
+    const div=document.createElement('div');
+    div.className='gallery-item';
+    div.setAttribute('role','listitem');
+    div.setAttribute('tabindex','0');
+    div.setAttribute('aria-label',item.title);
+    div.style.display = i < 3 ? 'block' : 'none';
+    if(i >= 3) div.classList.add('extra-sample');
+    div.innerHTML=`
+      <img src="${item.img}" alt="${item.title}" loading="lazy"
+        onerror="this.parentElement.classList.add('has-placeholder');this.style.display='none';this.parentElement.querySelector('.gallery-placeholder').style.display='flex'" />
+      <div class="gallery-placeholder" style="display:none">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <p>Sketch #${String(i+1).padStart(3,'0')}</p>
+      </div>
+      <div class="gallery-shine"></div>
+      <div class="gallery-overlay"><div class="gallery-overlay-title">${item.title}</div></div>`;
+    div.addEventListener('click',()=>openLB(i));
+    div.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openLB(i); }});
+    galleryGrid.appendChild(div);
+  });
+}
+
+let moreVisible = false;
+function toggleMoreSamples() {
+  const extras = document.querySelectorAll('.extra-sample');
+  const btn = document.getElementById('view-more-btn');
+  moreVisible = !moreVisible;
+  extras.forEach(el => {
+    el.style.display = moreVisible ? 'block' : 'none';
+  });
+  btn.textContent = moreVisible ? '✦ Show Less' : '✦ View More Samples';
+}
+
+buildGallery();
+
+/* ===== LIGHTBOX ===== */
+const lb=document.getElementById('lightbox');
+const lbImg=document.getElementById('lb-img');
+const lbCap=document.getElementById('lb-caption');
+function openLB(i){
+  currentIdx=i;
+  lbImg.src=GALLERY[i].img; lbImg.alt=GALLERY[i].title;
+  lbCap.textContent=GALLERY[i].title;
+  lb.style.display='flex'; document.body.style.overflow='hidden';
+  lb.classList.add('open');
+}
+function closeLB(){
+  lb.classList.remove('open'); setTimeout(()=>{ lb.style.display='none'; },400);
+  document.body.style.overflow='';
+}
+document.getElementById('lb-close').addEventListener('click',closeLB);
+document.getElementById('lb-prev').addEventListener('click',()=>openLB((currentIdx-1+GALLERY.length)%GALLERY.length));
+document.getElementById('lb-next').addEventListener('click',()=>openLB((currentIdx+1)%GALLERY.length));
+lb.addEventListener('click',e=>{ if(e.target===lb) closeLB(); });
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') closeLB();
+  if(lb.classList.contains('open')&&e.key==='ArrowLeft') openLB((currentIdx-1+GALLERY.length)%GALLERY.length);
+  if(lb.classList.contains('open')&&e.key==='ArrowRight') openLB((currentIdx+1)%GALLERY.length);
+});
+
+/* ===== TESTIMONIALS ===== */
+const track = document.getElementById('testimonialsTrack');
+const allT = [...TESTIMONIALS,...TESTIMONIALS]; // duplicate for infinite loop
+allT.forEach(t=>{
+  const card=document.createElement('div'); card.className='testimonial-card';
+  card.innerHTML=`<div class="testimonial-stars">★★★★★</div>
+    <p class="testimonial-text">"${t.text}"</p>
+    <p class="testimonial-author">— ${t.author}</p>`;
+  track.appendChild(card);
+});
+
+/* ===== PROCESS ANIMATION ===== */
+const processObs = new IntersectionObserver(entries=>{
+  if(entries[0].isIntersecting){
+    document.querySelectorAll('.process-step').forEach((s,i)=>{
+      setTimeout(()=>{
+        s.style.opacity='1'; s.style.transform='translateY(0)';
+        s.style.transition=`opacity 0.6s ease ${i*0.15}s, transform 0.6s cubic-bezier(.2,.9,.3,1) ${i*0.15}s`;
+      },100);
+    });
+    processObs.disconnect();
+  }
+},{threshold:0.2});
+const ps=document.getElementById('processSteps');
+if(ps) processObs.observe(ps);
+
+/* ===== FAQS ===== */
+document.querySelectorAll('.faq-q').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const item=btn.closest('.faq-item');
+    const open=item.classList.toggle('open');
+    btn.setAttribute('aria-expanded',open);
+  });
+});
+
+/* ===== TERMS TOGGLE ===== */
+const tcBtn=document.getElementById('tc-toggle');
+const tcPanel=document.getElementById('tc-panel');
+tcBtn.addEventListener('click',()=>{
+  const open=tcPanel.classList.toggle('open');
+  tcBtn.setAttribute('aria-expanded',open);
+  tcBtn.textContent = open ? '− Hide Terms & Conditions' : '+ View Terms & Conditions';
+});
+
+/* ===== SCROLL REVEAL ===== */
+const revealObs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+},{threshold:0.12, rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.reveal').forEach(el=>revealObs.observe(el));
+
+/* ===== SCROLL TO TOP ===== */
+document.getElementById('scroll-top').addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+
+/* ===== GALLERY 3D TILT ===== */
+document.querySelectorAll('.gallery-item').forEach(card=>{
+  card.addEventListener('mousemove',e=>{
+    const r=card.getBoundingClientRect();
+    const dx=(e.clientX-r.left-r.width/2)/(r.width/2);
+    const dy=(e.clientY-r.top-r.height/2)/(r.height/2);
+    card.style.transform=`translateY(-6px) scale(1.015) perspective(600px) rotateX(${-dy*5}deg) rotateY(${dx*5}deg)`;
+  });
+  card.addEventListener('mouseleave',()=>{ card.style.transform=''; });
+});
+</script>
+
+<!-- JSON-LD SEO -->
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"LocalBusiness",
+  "name":"Sapna Creations",
+  "description":"Premium handmade pencil sketches. Custom portraits on A4 paper.",
+  "url":"https://sapnacreationspk.github.io",
+  "sameAs":[
+    "https://www.facebook.com/sapnacreationspk",
+    "https://www.instagram.com/sapnacreationspk",
+    "https://www.tiktok.com/@sapnacreationspk",
+    "https://www.pinterest.com/sapnacreationspk"
+  ]
+}
+</script>
+</body>
+</html>
